@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreForge AI — Forgez une boutique qui inspire confiance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;0,9..144,700;1,9..144,450;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --void:#070B14;
+  --surface:#0E1526;
+  --surface-2:#131C33;
+  --elevated:#16213F;
+  --border:#243154;
+  --border-soft:#1B2540;
+  --blue:#4C7DFF;
+  --blue-soft:#7EA0FF;
+  --copper:#FF8552;
+  --copper-soft:#FFB088;
+  --text-0:#F4F6FC;
+  --text-1:#AEB9D4;
+  --text-2:#7883A3;
+  --success:#33D399;
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:24px;
+  --seam: linear-gradient(90deg, transparent 0%, var(--blue) 22%, var(--copper-soft) 50%, var(--blue) 78%, transparent 100%);
+  --shadow-card: 0 20px 60px -25px rgba(0,0,0,0.6);
+  --ease: cubic-bezier(.22,.9,.32,1);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+}
+body{
+  margin:0;
+  background:var(--void);
+  color:var(--text-0);
+  font-family:'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+img,svg{display:block; max-width:100%;}
+a{color:inherit; text-decoration:none;}
+h1,h2,h3,h4{margin:0; font-family:'Fraunces', Georgia, serif; font-weight:600; letter-spacing:-0.01em;}
+p{margin:0;}
+ul{margin:0; padding:0; list-style:none;}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:2px solid var(--blue-soft); outline-offset:3px; border-radius:4px;}
+
+/* background atmosphere */
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(60vw 40vw at 15% -5%, rgba(76,125,255,0.16), transparent 60%),
+    radial-gradient(50vw 35vw at 100% 10%, rgba(255,133,82,0.10), transparent 60%),
+    radial-gradient(70vw 50vw at 50% 100%, rgba(76,125,255,0.08), transparent 60%);
+}
+
+.wrap{max-width:1240px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--blue-soft); font-weight:500;
+}
+.eyebrow::before{content:""; width:16px; height:1px; background:var(--copper-soft);}
+.seam-rule{height:2px; width:64px; background:var(--seam); background-size:200% 100%; border-radius:2px; margin-top:14px;}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(7,11,20,0.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border-soft);
+}
+.nav-inner{max-width:1240px; margin:0 auto; padding:16px 32px; display:flex; align-items:center; justify-content:space-between;}
+.logo{display:flex; align-items:center; gap:10px; font-family:'Fraunces', serif; font-weight:600; font-size:19px; color:var(--text-0);}
+.logo .mark{width:30px; height:30px;}
+.logo b{font-weight:700;}
+.logo .accent{color:var(--copper-soft); font-style:italic; font-weight:600;}
+.nav-links{display:flex; align-items:center; gap:34px;}
+.nav-links a{font-size:14.5px; color:var(--text-1); font-weight:500; transition:color .2s var(--ease);}
+.nav-links a:hover{color:var(--text-0);}
+.nav-cta{display:flex; align-items:center; gap:14px;}
+.nav-toggle{display:none; background:none; border:1px solid var(--border); border-radius:8px; width:40px; height:40px; align-items:center; justify-content:center; color:var(--text-0);}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px 22px; border-radius:999px; font-size:14.5px; font-weight:600;
+  border:1px solid transparent; transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease);
+  white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--blue), #3960D9);
+  color:#fff; box-shadow:0 10px 30px -10px rgba(76,125,255,0.55);
+}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 16px 38px -12px rgba(76,125,255,0.7);}
+.btn-ghost{background:transparent; border-color:var(--border); color:var(--text-0);}
+.btn-ghost:hover{border-color:var(--blue-soft); color:var(--blue-soft);}
+.btn-copper{background:linear-gradient(135deg, var(--copper), #E1633C); color:#1a0d06; box-shadow:0 10px 30px -10px rgba(255,133,82,0.5);}
+.btn-copper:hover{transform:translateY(-2px);}
+.btn-sm{padding:9px 16px; font-size:13.5px;}
+.btn-block{width:100%;}
+
+/* ============ HERO ============ */
+.hero{padding:168px 0 90px; position:relative;}
+.hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:64px; align-items:center;}
+.hero h1{font-size:clamp(38px, 4.6vw, 60px); line-height:1.06; color:var(--text-0); margin:22px 0 22px;}
+.hero h1 em{font-style:italic; color:var(--copper-soft); font-weight:600;}
+.hero p.lead{font-size:18px; color:var(--text-1); max-width:520px; line-height:1.65; margin-bottom:34px;}
+.hero-actions{display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:38px;}
+.hero-note{font-size:13px; color:var(--text-2); display:flex; align-items:center; gap:8px;}
+.trust-strip{display:flex; flex-wrap:wrap; gap:22px; padding-top:28px; border-top:1px solid var(--border-soft);}
+.trust-strip .item{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--text-1); font-weight:500;}
+.trust-strip svg{width:16px; height:16px; color:var(--success); flex-shrink:0;}
+
+/* Hero visual: browser mock */
+.hero-visual{position:relative;}
+.browser{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-l);
+  box-shadow:var(--shadow-card); overflow:hidden;
+  animation:float 7s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);}}
+.browser-bar{display:flex; align-items:center; gap:8px; padding:14px 16px; border-bottom:1px solid var(--border-soft); background:var(--surface-2);}
+.browser-bar .dot{width:9px; height:9px; border-radius:50%; background:var(--border);}
+.browser-bar .url{
+  flex:1; margin-left:8px; background:var(--elevated); border:1px solid var(--border-soft);
+  border-radius:7px; padding:6px 12px; font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--text-1);
+  display:flex; align-items:center; gap:6px;
+}
+.browser-bar .url svg{width:11px; height:11px; color:var(--success);}
+.browser-body{padding:22px; background:
+  linear-gradient(180deg, var(--surface) 0%, var(--void) 100%);}
+.mock-hero{
+  border-radius:var(--radius-m); padding:26px 22px; margin-bottom:14px;
+  background:linear-gradient(150deg, #17233F, #0D1428);
+  border:1px solid var(--border-soft);
+}
+.mock-eyebrow{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.12em; color:var(--copper-soft); text-transform:uppercase; margin-bottom:10px;}
+.mock-title{font-family:'Fraunces',serif; font-size:22px; color:var(--text-0); margin-bottom:8px; line-height:1.15;}
+.mock-sub{font-size:11.5px; color:var(--text-1); max-width:280px; margin-bottom:16px; line-height:1.5;}
+.mock-cta{display:inline-block; padding:7px 16px; border-radius:999px; background:var(--blue); font-size:11px; font-weight:600; color:#fff;}
+.mock-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.mock-product{
+  background:var(--elevated); border:1px solid var(--border-soft); border-radius:12px; overflow:hidden;
+}
+.mock-product .thumb{height:64px; background:linear-gradient(135deg, var(--border-soft), var(--surface-2)); position:relative; overflow:hidden;}
+.mock-product .thumb::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), transparent 60%);}
+.mock-product .meta{padding:8px 9px;}
+.mock-product .meta .n{height:6px; width:70%; background:var(--border); border-radius:3px; margin-bottom:6px;}
+.mock-product .meta .p{height:6px; width:40%; background:var(--copper-soft); border-radius:3px; opacity:.7;}
+.float-badge{
+  position:absolute; background:var(--elevated); border:1px solid var(--border);
+  border-radius:14px; padding:10px 14px; box-shadow:var(--shadow-card);
+  display:flex; align-items:center; gap:10px; font-size:12.5px; font-weight:600;
+}
+.float-badge.b1{top:-18px; right:-24px; animation:float 6s ease-in-out infinite; animation-delay:.4s;}
+.float-badge.b2{bottom:20px; left:-30px; animation:float 8s ease-in-out infinite; animation-delay:1s;}
+.float-badge svg{width:15px; height:15px; color:var(--success);}
+.float-badge small{display:block; font-weight:400; color:var(--text-2); font-size:10.5px; margin-top:1px;}
+
+/* ============ SECTION SHARED ============ */
+section{padding:110px 0; position:relative;}
+.section-head{max-width:640px; margin-bottom:56px;}
+.section-head.center{margin-left:auto; margin-right:auto; text-align:center;}
+.section-head h2{font-size:clamp(28px,3.2vw,40px); color:var(--text-0); margin-top:16px; line-height:1.15;}
+.section-head p{font-size:16px; color:var(--text-1); margin-top:16px; line-height:1.65;}
+.divider{height:1px; background:var(--border-soft); border:none; margin:0;}
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s var(--ease), transform .8s var(--ease);}
+.reveal.in-view{opacity:1; transform:translateY(0);}
+
+/* ============ IMPORT FLOW ============ */
+.flow-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+.flow-card{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-m);
+  padding:30px 26px; position:relative; transition:border-color .3s var(--ease), transform .3s var(--ease);
+}
+.flow-card:hover{border-color:var(--blue); transform:translateY(-4px);}
+.flow-num{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--copper-soft); font-weight:600; margin-bottom:18px;}
+.flow-card h3{font-size:19px; color:var(--text-0); margin-bottom:10px; font-weight:600;}
+.flow-card p{font-size:14.5px; color:var(--text-1); line-height:1.6;}
+.flow-connector{position:absolute; top:50%; right:-28px; width:28px; height:2px; background:var(--seam); background-size:200% 100%;}
+
+/* live import demo */
+.import-demo{
+  margin-top:56px; background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-l);
+  padding:30px; box-shadow:var(--shadow-card);
+}
+.import-demo .row{display:flex; gap:12px; flex-wrap:wrap;}
+.import-input{
+  flex:1; min-width:240px; background:var(--elevated); border:1px solid var(--border-soft); border-radius:12px;
+  padding:14px 16px; color:var(--text-0); font-size:14px; font-family:'IBM Plex Mono',monospace;
+}
+.import-input::placeholder{color:var(--text-2);}
+.progress-track{height:6px; background:var(--elevated); border-radius:4px; margin-top:24px; overflow:hidden; display:none;}
+.progress-track.show{display:block;}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--blue), var(--copper-soft)); border-radius:4px; transition:width 2.6s var(--ease);}
+.progress-label{font-size:12.5px; color:var(--text-2); font-family:'IBM Plex Mono',monospace; margin-top:10px; min-height:16px;}
+.import-results{display:none; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px;}
+.import-results.show{display:grid;}
+.result-card{
+  background:var(--elevated); border:1px solid var(--border-soft); border-radius:12px; overflow:hidden;
+  opacity:0; transform:translateY(10px); animation:popIn .5s var(--ease) forwards;
+}
+@keyframes popIn{to{opacity:1; transform:translateY(0);}}
+.result-card .ph{height:76px; background:linear-gradient(135deg, var(--surface-2), var(--border-soft));}
+.result-card .info{padding:10px 12px;}
+.result-card .info .t{font-size:12px; font-weight:600; color:var(--text-0);}
+.result-card .info .p{font-size:11.5px; color:var(--copper-soft); margin-top:3px; font-family:'IBM Plex Mono',monospace;}
+.result-card .info .stars{font-size:10.5px; color:var(--text-2); margin-top:4px;}
+
+/* ============ STUDIO PHOTO ============ */
+.studio-layout{display:grid; grid-template-columns:0.9fr 1.1fr; gap:50px; align-items:center;}
+.style-pills{display:flex; flex-direction:column; gap:10px;}
+.style-pill{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:16px 18px; border-radius:14px; border:1px solid var(--border-soft); background:var(--surface);
+  transition:all .25s var(--ease); text-align:left; width:100%; color:var(--text-1);
+}
+.style-pill .l{display:flex; align-items:center; gap:12px;}
+.style-pill .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
+.style-pill .t{font-size:15px; font-weight:600; color:var(--text-0);}
+.style-pill .d{font-size:12.5px; color:var(--text-2); margin-top:2px;}
+.style-pill.active{border-color:var(--blue); background:var(--elevated); box-shadow:0 0 0 1px var(--blue) inset;}
+.style-pill:hover{border-color:var(--blue-soft);}
+
+.product-stage{
+  position:relative; border-radius:var(--radius-l); border:1px solid var(--border-soft);
+  overflow:hidden; height:420px; box-shadow:var(--shadow-card);
+  transition:background 0.6s var(--ease);
+}
+.product-stage .badge-before{
+  position:absolute; top:18px; left:18px; z-index:3; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+  color:var(--text-2); background:rgba(7,11,20,0.6); padding:5px 10px; border-radius:999px; border:1px solid var(--border-soft);
+}
+.product-stage .badge-after{
+  position:absolute; top:18px; right:18px; z-index:3; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+  color:var(--void); background:var(--copper-soft); padding:5px 10px; border-radius:999px; font-weight:700;
+}
+.product-silhouette{
+  position:absolute; left:50%; bottom:8%; transform:translateX(-50%); width:150px; height:230px;
+  transition:filter .6s var(--ease), transform .6s var(--ease);
+}
+.stage-caption{position:absolute; bottom:0; left:0; right:0; padding:18px 22px; background:linear-gradient(0deg, rgba(7,11,20,.85), transparent); z-index:3;}
+.stage-caption .t{font-size:14px; font-weight:600; color:#fff;}
+.stage-caption .d{font-size:12px; color:rgba(255,255,255,.7); margin-top:2px;}
+
+/* ============ THEMES / EDITOR ============ */
+.editor-shell{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-l);
+  box-shadow:var(--shadow-card); overflow:hidden;
+}
+.editor-toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 22px;
+  border-bottom:1px solid var(--border-soft); background:var(--surface-2); flex-wrap:wrap;
+}
+.swatch-row{display:flex; align-items:center; gap:10px;}
+.swatch-label{font-size:11.5px; color:var(--text-2); font-family:'IBM Plex Mono',monospace; margin-right:4px;}
+.swatch{width:26px; height:26px; border-radius:50%; border:2px solid transparent; transition:transform .2s var(--ease), border-color .2s var(--ease); position:relative;}
+.swatch.active{border-color:#fff; transform:scale(1.12);}
+.editor-tabs{display:flex; gap:6px;}
+.editor-tab{padding:7px 14px; border-radius:8px; font-size:12.5px; color:var(--text-1); background:transparent; border:1px solid transparent;}
+.editor-tab.active{background:var(--elevated); color:var(--text-0); border-color:var(--border-soft);}
+.editor-body{padding:34px; min-height:380px; transition:background 0.5s var(--ease);}
+.editor-mock-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.08);}
+.editor-mock-nav .logo2{font-family:'Fraunces',serif; font-weight:700; font-size:16px;}
+.editor-mock-nav ul{display:flex; gap:20px; font-size:12px; opacity:.7;}
+.editor-hero{display:grid; grid-template-columns:1fr 1fr; gap:30px; align-items:center; margin-bottom:30px;}
+.editor-hero h4{font-family:'Fraunces',serif; font-size:26px; line-height:1.2; margin-bottom:10px;}
+.editor-hero p{font-size:13px; opacity:.75; margin-bottom:16px; max-width:320px;}
+.editor-swatch-btn{display:inline-block; padding:9px 18px; border-radius:999px; font-size:12px; font-weight:700;}
+.editor-hero-visual{height:150px; border-radius:16px;}
+.editor-products{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+.editor-product{border-radius:12px; overflow:hidden; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);}
+.editor-product .ph{height:70px;}
+.editor-product .meta{padding:9px 10px;}
+.editor-product .meta .n{height:6px; width:75%; background:rgba(255,255,255,.25); border-radius:3px; margin-bottom:6px;}
+.editor-product .meta .p{height:6px; width:35%; border-radius:3px;}
+.editable-hint{font-size:10px; font-family:'IBM Plex Mono',monospace; opacity:.5; margin-top:10px;}
+
+/* ============ MARKETING ============ */
+.marketing-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+.mk-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-m); padding:26px; transition:transform .3s var(--ease), border-color .3s var(--ease);}
+.mk-card:hover{transform:translateY(-4px); border-color:var(--blue);}
+.mk-icon{width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; background:var(--elevated); border:1px solid var(--border-soft);}
+.mk-icon svg{width:19px; height:19px; color:var(--blue-soft);}
+.mk-card h3{font-size:16.5px; color:var(--text-0); margin-bottom:9px; font-weight:600; font-family:'Inter';}
+.mk-card p{font-size:13.5px; color:var(--text-1); line-height:1.6; margin-bottom:16px;}
+.mk-sample{
+  background:var(--elevated); border:1px solid var(--border-soft); border-radius:9px; padding:11px 12px;
+  font-size:11.5px; color:var(--text-1); font-family:'IBM Plex Mono',monospace; line-height:1.55;
+}
+.mk-sample .tag{color:var(--copper-soft);}
+
+/* ============ INTEGRATIONS ============ */
+.integrations-panel{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-l); padding:44px;
+}
+.int-tabs{display:flex; gap:10px; margin-bottom:30px; flex-wrap:wrap;}
+.int-tab{padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid var(--border-soft); color:var(--text-1); background:transparent;}
+.int-tab.active{background:var(--blue); color:#fff; border-color:var(--blue);}
+.int-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:16px;}
+.int-badge{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  padding:24px 12px; border-radius:14px; background:var(--elevated); border:1px solid var(--border-soft);
+  transition:border-color .25s var(--ease), transform .25s var(--ease);
+}
+.int-badge:hover{border-color:var(--blue-soft); transform:translateY(-3px);}
+.int-badge .ic{width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:13px;}
+.int-badge span{font-size:12.5px; font-weight:600; color:var(--text-1);}
+
+/* ============ TRUST / SECURITY ============ */
+.trust-section{background:linear-gradient(180deg, transparent, rgba(76,125,255,0.04) 30%, rgba(76,125,255,0.04) 70%, transparent); }
+.trust-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+.trust-card{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-m); padding:28px;
+  display:flex; gap:16px; align-items:flex-start;
+}
+.trust-card .ic{
+  width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(150deg, rgba(76,125,255,.18), rgba(255,133,82,.12)); border:1px solid var(--border-soft);
+}
+.trust-card .ic svg{width:21px; height:21px; color:var(--success);}
+.trust-card h3{font-size:15.5px; color:var(--text-0); margin-bottom:6px; font-weight:600; font-family:'Inter';}
+.trust-card p{font-size:13px; color:var(--text-1); line-height:1.55;}
+.trust-banner{
+  margin-top:40px; border-radius:var(--radius-l); border:1px solid var(--border-soft);
+  background:var(--surface); padding:30px 36px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;
+}
+.trust-banner .stat{text-align:center;}
+.trust-banner .stat .n{font-family:'Fraunces',serif; font-size:32px; color:var(--text-0); font-weight:600;}
+.trust-banner .stat .l{font-size:11.5px; color:var(--text-2); text-transform:uppercase; letter-spacing:.08em; margin-top:4px; font-family:'IBM Plex Mono',monospace;}
+
+/* ============ DASHBOARD ============ */
+.dash-shell{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-l);
+  box-shadow:var(--shadow-card); display:grid; grid-template-columns:220px 1fr; overflow:hidden; min-height:460px;
+}
+.dash-side{background:var(--surface-2); border-right:1px solid var(--border-soft); padding:24px 18px;}
+.dash-side .item{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:9px; font-size:13px; color:var(--text-1); margin-bottom:4px;}
+.dash-side .item.active{background:var(--elevated); color:var(--text-0); font-weight:600;}
+.dash-side .item svg{width:15px; height:15px; opacity:.7;}
+.dash-main{padding:28px;}
+.dash-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:26px;}
+.kpi{background:var(--elevated); border:1px solid var(--border-soft); border-radius:12px; padding:16px 18px;}
+.kpi .l{font-size:11px; color:var(--text-2); text-transform:uppercase; letter-spacing:.06em; font-family:'IBM Plex Mono',monospace;}
+.kpi .v{font-family:'Fraunces',serif; font-size:24px; color:var(--text-0); margin-top:8px; font-weight:600;}
+.kpi .t{font-size:11.5px; color:var(--success); margin-top:4px;}
+.chart-card{background:var(--elevated); border:1px solid var(--border-soft); border-radius:12px; padding:20px; margin-bottom:16px;}
+.chart-card h4{font-size:13.5px; color:var(--text-0); margin-bottom:14px; font-weight:600; font-family:'Inter';}
+
+/* Chatbot */
+.chat-fab{
+  position:fixed; bottom:26px; right:26px; z-index:90; width:58px; height:58px; border-radius:50%;
+  background:linear-gradient(135deg, var(--blue), var(--copper)); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 14px 34px -10px rgba(76,125,255,.6); border:none; transition:transform .25s var(--ease);
+}
+.chat-fab:hover{transform:scale(1.06);}
+.chat-fab svg{width:24px; height:24px; color:#fff;}
+.chat-panel{
+  position:fixed; bottom:96px; right:26px; z-index:91; width:340px; max-width:88vw;
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:18px; box-shadow:var(--shadow-card);
+  display:none; flex-direction:column; overflow:hidden;
+}
+.chat-panel.open{display:flex;}
+.chat-head{padding:16px 18px; background:var(--surface-2); border-bottom:1px solid var(--border-soft); display:flex; align-items:center; gap:10px;}
+.chat-head .av{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--copper));}
+.chat-head .n{font-size:13.5px; font-weight:600; color:var(--text-0);}
+.chat-head .s{font-size:11px; color:var(--success); display:flex; align-items:center; gap:5px;}
+.chat-head .s::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--success);}
+.chat-body{padding:16px; height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+.msg{max-width:82%; padding:9px 13px; border-radius:14px; font-size:13px; line-height:1.5;}
+.msg.bot{background:var(--elevated); color:var(--text-0); align-self:flex-start; border-bottom-left-radius:4px;}
+.msg.user{background:var(--blue); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
+.chat-suggestions{display:flex; gap:6px; flex-wrap:wrap; padding:0 16px 12px;}
+.chip{font-size:11px; padding:6px 11px; border-radius:999px; border:1px solid var(--border-soft); color:var(--text-1); background:transparent;}
+.chip:hover{border-color:var(--blue-soft); color:var(--blue-soft);}
+.chat-input-row{display:flex; gap:8px; padding:14px; border-top:1px solid var(--border-soft);}
+.chat-input-row input{flex:1; background:var(--elevated); border:1px solid var(--border-soft); border-radius:999px; padding:10px 15px; color:var(--text-0); font-size:13px;}
+.chat-send{width:38px; height:38px; border-radius:50%; background:var(--blue); border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.chat-send svg{width:16px; height:16px; color:#fff;}
+
+/* ============ PRICING ============ */
+.pricing-toggle{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:48px;}
+.pt-label{font-size:13.5px; color:var(--text-1); font-weight:600;}
+.pt-label.on{color:var(--text-0);}
+.switch{width:46px; height:26px; border-radius:999px; background:var(--elevated); border:1px solid var(--border-soft); position:relative; padding:0;}
+.switch .knob{position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--blue); transition:transform .25s var(--ease);}
+.switch.on .knob{transform:translateX(20px); background:var(--copper);}
+.save-tag{font-size:11px; background:rgba(51,211,153,0.14); color:var(--success); padding:3px 9px; border-radius:999px; font-weight:600;}
+
+.pricing-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:stretch;}
+.price-card{
+  background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-l); padding:34px 30px;
+  display:flex; flex-direction:column; transition:transform .3s var(--ease), border-color .3s var(--ease);
+}
+.price-card:hover{transform:translateY(-4px);}
+.price-card.featured{border-color:var(--blue); background:linear-gradient(180deg, var(--elevated), var(--surface)); position:relative; box-shadow:0 24px 60px -22px rgba(76,125,255,.45);}
+.price-card.featured::before{
+  content:"Le plus choisi"; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg, var(--blue), var(--copper)); color:#fff; font-size:11px; font-weight:700;
+  padding:5px 14px; border-radius:999px; letter-spacing:.03em;
+}
+.price-card h3{font-size:19px; color:var(--text-0); margin-bottom:6px; font-weight:600; font-family:'Inter';}
+.price-card .desc{font-size:13px; color:var(--text-2); margin-bottom:20px;}
+.price-card .amount{display:flex; align-items:baseline; gap:5px; margin-bottom:6px;}
+.price-card .amount .n{font-family:'Fraunces',serif; font-size:42px; color:var(--text-0); font-weight:600;}
+.price-card .amount .u{font-size:13px; color:var(--text-2);}
+.price-card .billed{font-size:12px; color:var(--text-2); margin-bottom:26px;}
+.price-feats{flex:1; margin-bottom:26px;}
+.price-feats li{display:flex; align-items:flex-start; gap:10px; font-size:13.5px; color:var(--text-1); margin-bottom:12px; line-height:1.4;}
+.price-feats svg{width:15px; height:15px; color:var(--success); flex-shrink:0; margin-top:2px;}
+
+/* ============ TESTIMONIALS ============ */
+.testi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+.testi-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-m); padding:28px;}
+.testi-stars{color:var(--copper-soft); font-size:13px; margin-bottom:16px; letter-spacing:2px;}
+.testi-card p.quote{font-size:14.5px; color:var(--text-1); line-height:1.65; margin-bottom:22px;}
+.testi-who{display:flex; align-items:center; gap:12px;}
+.testi-avatar{width:38px; height:38px; border-radius:50%; flex-shrink:0;}
+.testi-who .name{font-size:13.5px; font-weight:600; color:var(--text-0);}
+.testi-who .role{font-size:12px; color:var(--text-2);}
+
+/* ============ FINAL CTA ============ */
+.final-cta{
+  border-radius:var(--radius-l); padding:70px 60px; text-align:center; position:relative; overflow:hidden;
+  background:linear-gradient(160deg, var(--surface), var(--surface-2)); border:1px solid var(--border-soft);
+}
+.final-cta::before{content:""; position:absolute; inset:0; background:radial-gradient(50% 80% at 50% 0%, rgba(76,125,255,.18), transparent 70%);}
+.final-cta h2{font-size:clamp(28px,3.6vw,42px); color:var(--text-0); margin-bottom:18px; position:relative;}
+.final-cta p{font-size:16px; color:var(--text-1); max-width:520px; margin:0 auto 32px; position:relative; line-height:1.6;}
+.final-cta .actions{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; position:relative;}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--border-soft); padding:64px 0 32px; margin-top:40px;}
+.foot-grid{display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:40px; margin-bottom:50px;}
+.foot-brand p{font-size:13.5px; color:var(--text-2); margin-top:14px; max-width:260px; line-height:1.6;}
+.foot-col h5{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-2); margin-bottom:16px; font-family:'IBM Plex Mono',monospace; font-weight:600;}
+.foot-col a{display:block; font-size:13.5px; color:var(--text-1); margin-bottom:11px; transition:color .2s var(--ease);}
+.foot-col a:hover{color:var(--text-0);}
+.foot-bottom{display:flex; align-items:center; justify-content:space-between; padding-top:26px; border-top:1px solid var(--border-soft); flex-wrap:wrap; gap:14px;}
+.foot-bottom p{font-size:12.5px; color:var(--text-2);}
+.foot-social{display:flex; gap:12px;}
+.foot-social a{width:34px; height:34px; border-radius:9px; background:var(--surface); border:1px solid var(--border-soft); display:flex; align-items:center; justify-content:center;}
+.foot-social svg{width:15px; height:15px; color:var(--text-1);}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr; gap:56px;}
+  .flow-grid, .marketing-grid, .trust-grid, .pricing-grid, .testi-grid{grid-template-columns:repeat(2,1fr);}
+  .studio-layout{grid-template-columns:1fr;}
+  .int-grid{grid-template-columns:repeat(3,1fr);}
+  .dash-shell{grid-template-columns:1fr;}
+  .dash-side{display:none;}
+  .foot-grid{grid-template-columns:1fr 1fr;}
+  .flow-connector{display:none;}
+}
+@media (max-width:680px){
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .wrap{padding:0 20px;}
+  .hero{padding:130px 0 60px;}
+  .flow-grid, .marketing-grid, .trust-grid, .pricing-grid, .testi-grid, .int-grid{grid-template-columns:1fr;}
+  .editor-hero{grid-template-columns:1fr;}
+  .editor-products{grid-template-columns:repeat(2,1fr);}
+  .mock-grid{grid-template-columns:repeat(3,1fr);}
+  .dash-kpis{grid-template-columns:repeat(2,1fr);}
+  .foot-grid{grid-template-columns:1fr;}
+  .import-results{grid-template-columns:repeat(2,1fr);}
+  .trust-banner{justify-content:center; text-align:center;}
+  section{padding:70px 0;}
+  .final-cta{padding:50px 26px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo" aria-label="StoreForge AI — accueil">
+      <svg class="mark" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="9" fill="url(#g1)"/>
+        <path d="M9 20L16 9L23 20" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 20H20" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#4C7DFF"/><stop offset="1" stop-color="#FF8552"/></linearGradient></defs>
+      </svg>
+      Store<b>Forge</b><span class="accent">AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="#flow">Import</a>
+      <a href="#studio">Studio photo</a>
+      <a href="#editor">Éditeur</a>
+      <a href="#integrations">Intégrations</a>
+      <a href="#trust">Sécurité</a>
+      <a href="#pricing">Tarifs</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#pricing" class="btn btn-ghost btn-sm" style="display:none" id="loginBtn">Connexion</a>
+      <a href="#onboarding" class="btn btn-primary btn-sm">Forger ma boutique</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Studio de création propulsé par l'IA</span>
+      <h1>Forgez une boutique qui inspire <em>confiance</em> dès la première visite.</h1>
+      <p class="lead">Indiquez le nom de votre entreprise et le lien de votre boutique actuelle. StoreForge AI importe vos produits, retouche vos visuels, rédige vos textes et publie un site premium — en quelques minutes, sans une ligne de code.</p>
+      <div class="hero-actions">
+        <a href="#onboarding" class="btn btn-primary">Forger ma boutique gratuitement</a>
+        <a href="#flow" class="btn btn-ghost">Voir comment ça marche</a>
+      </div>
+      <div class="trust-strip">
+        <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Chiffrement AES-256</span>
+        <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Conforme RGPD</span>
+        <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Authentification à deux facteurs</span>
+        <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Sauvegardes quotidiennes</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>maison-lumen.forgestore-ai.fr</div>
+        </div>
+        <div class="browser-body">
+          <div class="mock-hero">
+            <div class="mock-eyebrow">Collection Été</div>
+            <div class="mock-title">Maison Lumen</div>
+            <div class="mock-sub">Objets de décoration façonnés à la main, expédiés dans toute l'Europe.</div>
+            <span class="mock-cta">Découvrir</span>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-product"><div class="thumb"></div><div class="meta"><div class="n"></div><div class="p"></div></div></div>
+            <div class="mock-product"><div class="thumb"></div><div class="meta"><div class="n"></div><div class="p"></div></div></div>
+            <div class="mock-product"><div class="thumb"></div><div class="meta"><div class="n"></div><div class="p"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="float-badge b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><div>128 produits importés<small>en 41 secondes</small></div></div>
+      <div class="float-badge b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div>Site publié<small>Score de vitesse : 97/100</small></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ IMPORT FLOW ============ -->
+<section id="flow">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2>De votre boutique actuelle à un site premium, en trois étapes.</h2>
+      <p>Aucune migration technique, aucune ressaisie. StoreForge AI se connecte à votre boutique existante et fait le travail à votre place.</p>
+    </div>
+
+    <div class="flow-grid reveal">
+      <div class="flow-card">
+        <div class="flow-num">01 — Connectez</div>
+        <h3>Collez le lien de votre boutique</h3>
+        <p>Shopify, WooCommerce, PrestaShop, Etsy, Amazon ou tout autre catalogue en ligne : un simple lien suffit.</p>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">02 — Importez</div>
+        <h3>Produits, avis et visuels récupérés</h3>
+        <p>Variantes, prix, stocks, descriptions, images et avis clients sont importés automatiquement et vérifiés.</p>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">03 — Générez</div>
+        <h3>Un site prêt à convertir</h3>
+        <p>Thème, textes SEO, visuels retouchés et premières campagnes marketing générés en quelques minutes.</p>
+      </div>
+    </div>
+
+    <div class="import-demo reveal" id="onboarding">
+      <div class="row">
+        <input class="import-input" id="urlInput" type="text" placeholder="https://votre-boutique.shopify.com" value="https://maison-lumen.shopify.com">
+        <button class="btn btn-copper" id="importBtn">Importer ma boutique</button>
+      </div>
+      <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+      <div class="import-results" id="importResults">
+        <div class="result-card" style="animation-delay:.05s"><div class="ph" style="background:linear-gradient(135deg,#2A3660,#16213F)"></div><div class="info"><div class="t">Vase Terracotta Nº2</div><div class="p">42,00 €</div><div class="stars">★★★★★ (128)</div></div></div>
+        <div class="result-card" style="animation-delay:.15s"><div class="ph" style="background:linear-gradient(135deg,#3A2A2E,#16213F)"></div><div class="info"><div class="t">Lampe Odeon</div><div class="p">89,00 €</div><div class="stars">★★★★☆ (64)</div></div></div>
+        <div class="result-card" style="animation-delay:.25s"><div class="ph" style="background:linear-gradient(135deg,#2A3B36,#16213F)"></div><div class="info"><div class="t">Plaid Lin Brossé</div><div class="p">65,00 €</div><div class="stars">★★★★★ (211)</div></div></div>
+        <div class="result-card" style="animation-delay:.35s"><div class="ph" style="background:linear-gradient(135deg,#3A342A,#16213F)"></div><div class="info"><div class="t">Bougie Ambre & Cèdre</div><div class="p">28,00 €</div><div class="stars">★★★★★ (97)</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ STUDIO PHOTO IA ============ -->
+<section id="studio">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Studio photo IA</span>
+      <h2>Des visuels de qualité publicitaire, sans studio ni photographe.</h2>
+      <p>Envoyez une simple photo produit. L'IA détoure l'arrière-plan et génère un rendu professionnel dans le style de votre choix.</p>
+    </div>
+
+    <div class="studio-layout reveal">
+      <div class="style-pills" id="stylePills">
+        <button class="style-pill active" data-style="studio" data-color="#EDEEF3">
+          <span class="l"><span class="dot" style="background:#EDEEF3"></span><span><span class="t">Studio blanc</span><br><span class="d">Fond neutre, ombre douce — idéal catalogue</span></span></span>
+        </button>
+        <button class="style-pill" data-style="luxe" data-color="#241B14">
+          <span class="l"><span class="dot" style="background:#241B14"></span><span><span class="t">Luxe</span><br><span class="d">Reflets sombres, éclairage dramatique</span></span></span>
+        </button>
+        <button class="style-pill" data-style="mini" data-color="#DCE3E8">
+          <span class="l"><span class="dot" style="background:#DCE3E8"></span><span><span class="t">Minimaliste</span><br><span class="d">Formes épurées, palette pastel</span></span></span>
+        </button>
+        <button class="style-pill" data-style="life" data-color="#C7A98C">
+          <span class="l"><span class="dot" style="background:#C7A98C"></span><span><span class="t">Lifestyle</span><br><span class="d">Mise en scène naturelle, ambiance chaleureuse</span></span></span>
+        </button>
+      </div>
+
+      <div class="product-stage" id="productStage" style="background:#EDEEF3;">
+        <span class="badge-before">Photo brute</span>
+        <span class="badge-after">Généré par IA</span>
+        <svg class="product-silhouette" id="prodSvg" viewBox="0 0 150 230" fill="none">
+          <ellipse cx="75" cy="215" rx="52" ry="10" fill="#000" opacity="0.14"/>
+          <path d="M45 60 Q40 140 55 200 L95 200 Q110 140 105 60 Z" fill="#2C3550"/>
+          <path d="M50 60 Q48 40 75 38 Q102 40 100 60 Z" fill="#3A4568"/>
+          <rect x="60" y="95" width="30" height="42" rx="4" fill="#FF8552" opacity="0.85"/>
+        </svg>
+        <div class="stage-caption">
+          <div class="t" id="stageTitle">Studio blanc</div>
+          <div class="d" id="stageDesc">Fond neutre uniforme, ombre portée naturelle — le rendu standard des catalogues premium.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ EDITOR ============ -->
+<section id="editor">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Thèmes & éditeur</span>
+      <h2>Choisissez un thème, personnalisez-le en direct.</h2>
+      <p>Un éditeur visuel en glisser-déposer : changez les couleurs, les textes et les sections sans toucher au code.</p>
+    </div>
+
+    <div class="editor-shell reveal">
+      <div class="editor-toolbar">
+        <div class="swatch-row">
+          <span class="swatch-label">PALETTE</span>
+          <button class="swatch active" data-primary="#4C7DFF" data-bg="#12172B" data-card="#1B2340" style="background:#4C7DFF" aria-label="Palette Nocturne"></button>
+          <button class="swatch" data-primary="#B98B4E" data-bg="#1C1712" data-card="#2A2119" style="background:#B98B4E" aria-label="Palette Terre"></button>
+          <button class="swatch" data-primary="#3E8E6B" data-bg="#101A16" data-card="#182620" style="background:#3E8E6B" aria-label="Palette Botanique"></button>
+          <button class="swatch" data-primary="#D8577A" data-bg="#1C1218" data-card="#2A1C25" style="background:#D8577A" aria-label="Palette Rosé"></button>
+        </div>
+        <div class="editor-tabs">
+          <button class="editor-tab active" data-tab="preview">Aperçu</button>
+          <button class="editor-tab" data-tab="mobile">Mobile</button>
+        </div>
+      </div>
+      <div class="editor-body" id="editorBody" style="background:#12172B; color:#F4F6FC;">
+        <div class="editor-mock-nav">
+          <span class="logo2">Maison Lumen</span>
+          <ul><li>Boutique</li><li>Collections</li><li>À propos</li><li>Contact</li></ul>
+        </div>
+        <div class="editor-hero">
+          <div>
+            <h4>La lumière, façonnée avec soin.</h4>
+            <p>Cliquez une couleur ci-dessus : tout le thème — boutons, accents et fonds — se met à jour instantanément.</p>
+            <span class="editor-swatch-btn" id="editorCta" style="background:#4C7DFF; color:#fff;">Voir la collection</span>
+            <div class="editable-hint">✎ Chaque bloc de ce site est modifiable au clic</div>
+          </div>
+          <div class="editor-hero-visual" id="editorVisual" style="background:linear-gradient(135deg,#4C7DFF,#1B2340);"></div>
+        </div>
+        <div class="editor-products" id="editorProducts">
+          <div class="editor-product"><div class="ph" id="ep1" style="background:#1B2340;"></div><div class="meta"><div class="n"></div><div class="p" id="epp1" style="background:#4C7DFF;"></div></div></div>
+          <div class="editor-product"><div class="ph" id="ep2" style="background:#243154;"></div><div class="meta"><div class="n"></div><div class="p" id="epp2" style="background:#4C7DFF;"></div></div></div>
+          <div class="editor-product"><div class="ph" id="ep3" style="background:#1B2340;"></div><div class="meta"><div class="n"></div><div class="p" id="epp3" style="background:#4C7DFF;"></div></div></div>
+          <div class="editor-product"><div class="ph" id="ep4" style="background:#243154;"></div><div class="meta"><div class="n"></div><div class="p" id="epp4" style="background:#4C7DFF;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ MARKETING ============ -->
+<section id="marketing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Marketing automatisé</span>
+      <h2>Vos contenus marketing, écrits et prêts à publier.</h2>
+      <p>Dès l'import terminé, l'IA rédige les textes qui font vendre — en gardant le ton de votre marque.</p>
+    </div>
+    <div class="marketing-grid reveal">
+      <div class="mk-card">
+        <div class="mk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4a7 7 0 1 0 5.6 11.3L21 20"/><path d="M11 8v3l2 2"/></svg></div>
+        <h3>Descriptions SEO</h3>
+        <p>Fiches produits optimisées pour le référencement, adaptées à votre secteur.</p>
+        <div class="mk-sample"><span class="tag">// meta description</span><br>"Vase Terracotta Nº2 — pièce artisanale tournée à la main, finition mate. Livraison en 48h."</div>
+      </div>
+      <div class="mk-card">
+        <div class="mk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></div>
+        <h3>Campagnes e-mail</h3>
+        <p>Séquences de bienvenue, relance panier et promotions générées automatiquement.</p>
+        <div class="mk-sample"><span class="tag">// objet</span><br>"Votre panier vous attend — -10% jusqu'à minuit"</div>
+      </div>
+      <div class="mk-card">
+        <div class="mk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <h3>Posts réseaux sociaux</h3>
+        <p>Visuels et légendes prêts à publier, calés sur votre calendrier de lancement.</p>
+        <div class="mk-sample"><span class="tag">// Instagram</span><br>"Nouvelle collection ✦ façonnée à la main, disponible dès aujourd'hui."</div>
+      </div>
+      <div class="mk-card">
+        <div class="mk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <h3>Publicités ciblées</h3>
+        <p>Variantes d'annonces générées et testées automatiquement pour maximiser le retour sur investissement.</p>
+        <div class="mk-sample"><span class="tag">// ad copy A/B</span><br>"L'artisanat, sans le compromis. Découvrez Maison Lumen."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ INTEGRATIONS ============ -->
+<section id="integrations">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Intégrations natives</span>
+      <h2>Connectez vos outils, gardez vos habitudes.</h2>
+      <p>StoreForge AI s'intègre à votre écosystème existant, du catalogue au paiement.</p>
+    </div>
+
+    <div class="integrations-panel reveal">
+      <div class="int-tabs">
+        <button class="int-tab active" data-panel="commerce">Plateformes e-commerce</button>
+        <button class="int-tab" data-panel="payments">Paiements</button>
+      </div>
+
+      <div class="int-grid" id="panel-commerce">
+        <div class="int-badge"><div class="ic" style="background:#1B2F27; color:#3E8E6B;">Sh</div><span>Shopify</span></div>
+        <div class="int-badge"><div class="ic" style="background:#20263F; color:#7EA0FF;">Wc</div><span>WooCommerce</span></div>
+        <div class="int-badge"><div class="ic" style="background:#3A2340; color:#C88BE0;">Ps</div><span>PrestaShop</span></div>
+        <div class="int-badge"><div class="ic" style="background:#3A2A1E; color:#FFB088;">Et</div><span>Etsy</span></div>
+        <div class="int-badge"><div class="ic" style="background:#2A2A1E; color:#E0C88B;">Az</div><span>Amazon</span></div>
+      </div>
+      <div class="int-grid" id="panel-payments" style="display:none;">
+        <div class="int-badge"><div class="ic" style="background:#20263F; color:#7EA0FF;">St</div><span>Stripe</span></div>
+        <div class="int-badge"><div class="ic" style="background:#1B2F3F; color:#6BB8FF;">Pp</div><span>PayPal</span></div>
+        <div class="int-badge"><div class="ic" style="background:#242424; color:#EDEDED;">Ap</div><span>Apple Pay</span></div>
+        <div class="int-badge"><div class="ic" style="background:#2A2A1E; color:#E0C88B;">Gp</div><span>Google Pay</span></div>
+        <div class="int-badge"><div class="ic" style="background:#1B2F27; color:#3E8E6B;">Vi</div><span>Virement SEPA</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ TRUST / SECURITY ============ -->
+<section id="trust" class="trust-section">
+  <div class="wrap">
+    <div class="section-head center reveal" style="margin-left:auto; margin-right:auto;">
+      <span class="eyebrow">Sécurité & fiabilité</span>
+      <h2>Bâti pour protéger votre activité — et la confiance de vos clients.</h2>
+      <p>Chaque boutique générée hérite des mêmes fondations de sécurité, quelle que soit sa taille.</p>
+    </div>
+
+    <div class="trust-grid reveal">
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div><h3>Chiffrement de bout en bout</h3><p>Données chiffrées en transit (TLS 1.3) et au repos (AES-256), sur toute la plateforme.</p></div>
+      </div>
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
+        <div><h3>Conçu pour la conformité RGPD</h3><p>Consentement, portabilité et droit à l'effacement pris en charge nativement.</p></div>
+      </div>
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><circle cx="12" cy="14" r="1.6"/></svg></div>
+        <div><h3>Authentification à deux facteurs</h3><p>Protection renforcée de chaque compte, activable en un clic depuis les paramètres.</p></div>
+      </div>
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+        <div><h3>Sauvegardes automatiques</h3><p>Sauvegarde quotidienne de chaque boutique, avec restauration à un point précis dans le temps.</p></div>
+      </div>
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="7" cy="14" r="1"/></svg></div>
+        <div><h3>Paiements sécurisés</h3><p>Aucune donnée de carte stockée : le paiement transite directement via nos partenaires certifiés.</p></div>
+      </div>
+      <div class="trust-card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <div><h3>Infrastructure scalable</h3><p>Hébergement distribué en périphérie de réseau : votre site reste rapide, même en pic d'affluence.</p></div>
+      </div>
+    </div>
+
+    <div class="trust-banner reveal">
+      <div class="stat"><div class="n" data-count="99.9">0</div><div class="l">% de disponibilité visée</div></div>
+      <div class="stat"><div class="n" data-count="256">0</div><div class="l">Chiffrement AES (bits)</div></div>
+      <div class="stat"><div class="n" data-count="24">0</div><div class="l">Sauvegardes / mois</div></div>
+      <div class="stat"><div class="n" data-count="2">0</div><div class="l">Facteurs d'authentification</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ DASHBOARD ============ -->
+<section id="dashboard">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Tableau de bord</span>
+      <h2>Toute votre activité, visible en un coup d'œil.</h2>
+      <p>Ventes, visiteurs, conversion et support client réunis dans un espace unique.</p>
+    </div>
+
+    <div class="dash-shell reveal">
+      <div class="dash-side">
+        <div class="item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Vue d'ensemble</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Commandes</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 3v8M8 3v8"/></svg>Produits</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Clients</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>Analytics</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Facturation</div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-kpis">
+          <div class="kpi"><div class="l">Chiffre d'affaires</div><div class="v">18 420 €</div><div class="t">↑ 12,4 % ce mois</div></div>
+          <div class="kpi"><div class="l">Commandes</div><div class="v">342</div><div class="t">↑ 8,1 %</div></div>
+          <div class="kpi"><div class="l">Taux de conversion</div><div class="v">4,7 %</div><div class="t">↑ 0,6 pt</div></div>
+          <div class="kpi"><div class="l">Panier moyen</div><div class="v">53,80 €</div><div class="t">↑ 3,2 %</div></div>
+        </div>
+        <div class="chart-card">
+          <h4>Ventes des 14 derniers jours</h4>
+          <svg viewBox="0 0 560 120" width="100%" height="120" preserveAspectRatio="none">
+            <defs><linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4C7DFF" stop-opacity="0.35"/><stop offset="100%" stop-color="#4C7DFF" stop-opacity="0"/></linearGradient></defs>
+            <polyline points="0,90 40,80 80,85 120,60 160,68 200,45 240,55 280,38 320,42 360,25 400,32 440,20 480,28 520,14 560,20" fill="none" stroke="#4C7DFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="0,90 40,80 80,85 120,60 160,68 200,45 240,55 280,38 320,42 360,25 400,32 440,20 480,28 520,14 560,20 560,120 0,120" fill="url(#areaG)"/>
+          </svg>
+        </div>
+        <div class="chart-card">
+          <h4>Sources de trafic</h4>
+          <svg viewBox="0 0 560 60" width="100%" height="50">
+            <rect x="0" y="18" width="230" height="16" rx="8" fill="#4C7DFF"/>
+            <rect x="234" y="18" width="150" height="16" rx="8" fill="#FF8552"/>
+            <rect x="388" y="18" width="100" height="16" rx="8" fill="#33D399"/>
+            <rect x="492" y="18" width="60" height="16" rx="8" fill="#243154"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ PRICING ============ -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Tarifs</span>
+      <h2>Un plan pour chaque étape de votre croissance.</h2>
+      <p>Commencez gratuitement. Passez à un plan supérieur quand votre boutique en a besoin.</p>
+    </div>
+
+    <div class="pricing-toggle reveal">
+      <span class="pt-label on" id="labelMonthly">Mensuel</span>
+      <button class="switch" id="billingSwitch" aria-label="Basculer facturation annuelle"><span class="knob"></span></button>
+      <span class="pt-label" id="labelYearly">Annuel</span>
+      <span class="save-tag">-20 %</span>
+    </div>
+
+    <div class="pricing-grid reveal">
+      <div class="price-card">
+        <h3>Gratuit</h3>
+        <p class="desc">Pour tester et lancer votre première page.</p>
+        <div class="amount"><span class="n">0 €</span><span class="u">/ mois</span></div>
+        <div class="billed">Sans carte bancaire</div>
+        <ul class="price-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>1 site, sous-domaine StoreForge</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Génération IA (design & textes)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Jusqu'à 10 produits importés</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Support par e-mail</li>
+        </ul>
+        <a href="#" class="btn btn-ghost btn-block">Commencer gratuitement</a>
+      </div>
+
+      <div class="price-card featured">
+        <h3>Pro</h3>
+        <p class="desc">Pour les boutiques qui veulent vendre sérieusement.</p>
+        <div class="amount"><span class="n price-monthly">29 €</span><span class="n price-yearly" style="display:none;">23 €</span><span class="u">/ mois</span></div>
+        <div class="billed">Domaine personnalisé inclus</div>
+        <ul class="price-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Produits illimités</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Studio photo IA (tous les styles)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Paiements Stripe, PayPal, Apple/Google Pay</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Campagnes marketing automatiques</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Chatbot IA entraîné sur votre site</li>
+        </ul>
+        <a href="#" class="btn btn-primary btn-block">Choisir Pro</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Business</h3>
+        <p class="desc">Pour les catalogues volumineux et les équipes.</p>
+        <div class="amount"><span class="n price-monthly">79 €</span><span class="n price-yearly" style="display:none;">63 €</span><span class="u">/ mois</span></div>
+        <div class="billed">Support prioritaire inclus</div>
+        <ul class="price-feats">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Tout le plan Pro</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Comptes équipe & permissions</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Rapports analytics avancés</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Accès API & intégrations sur mesure</li>
+        </ul>
+        <a href="#" class="btn btn-ghost btn-block">Choisir Business</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Ils ont forgé leur boutique</span>
+      <h2>Des entrepreneurs qui ont gagné du temps — et des clients.</h2>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">Notre catalogue Etsy a été importé en moins d'une heure, avis clients compris. Le site généré était déjà plus soigné que celui qu'une agence nous avait livré l'an dernier.</p>
+        <div class="testi-who"><div class="testi-avatar" style="background:linear-gradient(135deg,#4C7DFF,#243154);"></div><div><div class="name">Camille R.</div><div class="role">Fondatrice, atelier céramique</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">Le studio photo IA a transformé nos photos de téléphone en visuels dignes d'un catalogue. Nos taux de clic en publicité ont clairement progressé depuis.</p>
+        <div class="testi-who"><div class="testi-avatar" style="background:linear-gradient(135deg,#FF8552,#3A2A1E);"></div><div><div class="name">Yanis B.</div><div class="role">Gérant, boutique textile</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">Ce qui nous a convaincus, c'est la sécurité : chiffrement, sauvegardes automatiques, double authentification. Nos clients sentent la différence dès la page de paiement.</p>
+        <div class="testi-who"><div class="testi-avatar" style="background:linear-gradient(135deg,#33D399,#16213F);"></div><div><div class="name">Sophie D.</div><div class="role">Directrice e-commerce</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section>
+  <div class="wrap">
+    <div class="final-cta reveal">
+      <span class="eyebrow" style="margin-bottom:18px;">Prêt en quelques minutes</span>
+      <h2>Votre boutique mérite d'être forgée avec soin.</h2>
+      <p>Collez le lien de votre boutique actuelle et laissez StoreForge AI construire un site qui donne confiance dès le premier regard.</p>
+      <div class="actions">
+        <a href="#onboarding" class="btn btn-primary">Forger ma boutique gratuitement</a>
+        <a href="#pricing" class="btn btn-ghost">Comparer les plans</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#top" class="logo">
+          <svg class="mark" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="9" fill="url(#g2)"/>
+            <path d="M9 20L16 9L23 20" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 20H20" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#4C7DFF"/><stop offset="1" stop-color="#FF8552"/></linearGradient></defs>
+          </svg>
+          Store<b>Forge</b><span class="accent">AI</span>
+        </a>
+        <p>La plateforme IA qui transforme votre boutique existante en un site premium, prêt à convertir.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Produit</h5>
+        <a href="#flow">Import automatique</a>
+        <a href="#studio">Studio photo IA</a>
+        <a href="#editor">Éditeur visuel</a>
+        <a href="#dashboard">Tableau de bord</a>
+      </div>
+      <div class="foot-col">
+        <h5>Entreprise</h5>
+        <a href="#">À propos</a>
+        <a href="#">Sécurité</a>
+        <a href="#">Tarifs</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="foot-col">
+        <h5>Légal</h5>
+        <a href="#">Conditions d'utilisation</a>
+        <a href="#">Confidentialité (RGPD)</a>
+        <a href="#">Mentions légales</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 StoreForge AI. Tous droits réservés. Prototype de démonstration.</p>
+      <div class="foot-social">
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h3l-7.5 8.6L22 22h-6.5l-5-6.6L4.8 22H2l8-9.2L2 2h6.6l4.5 6z"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.5A2 2 0 1 0 4.5 7.5 2 2 0 0 0 4.5 3.5zM3 9h3v12H3zM9 9h2.8v1.7h.04c.4-.75 1.35-1.7 2.86-1.7C17.9 9 19 10.7 19 13.5V21h-3v-6.8c0-1.6-.03-3.7-2.25-3.7-2.25 0-2.6 1.75-2.6 3.6V21H9z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CHATBOT ============ -->
+<button class="chat-fab" id="chatFab" aria-label="Ouvrir l'assistant">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 3v-3.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="av"></div>
+    <div><div class="n">Assistant Maison Lumen</div><div class="s">En ligne</div></div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">Bonjour ! Je connais tout le catalogue de cette boutique. Que puis-je vous aider à trouver ?</div>
+  </div>
+  <div class="chat-suggestions">
+    <button class="chip" data-q="livraison">Délais de livraison ?</button>
+    <button class="chip" data-q="retour">Politique de retour</button>
+    <button class="chip" data-q="produit">Un vase en terracotta</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Écrivez votre question…">
+    <button class="chat-send" id="chatSend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </div>
+</div>
+
+<script>
+// ===== Reveal on scroll =====
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in-view'); io.unobserve(e.target);} });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ===== Mobile nav (simple toggle of link list) =====
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.querySelector('.nav-links');
+navToggle && navToggle.addEventListener('click', ()=>{
+  const open = navLinks.style.display === 'flex';
+  navLinks.style.display = open ? 'none' : 'flex';
+  navLinks.style.cssText += open ? '' : 'position:fixed; top:64px; left:0; right:0; background:#0E1526; flex-direction:column; padding:22px 32px; border-bottom:1px solid #243154; gap:18px; z-index:99;';
+});
+
+// ===== Import demo =====
+const importBtn = document.getElementById('importBtn');
+const progressTrack = document.getElementById('progressTrack');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const importResults = document.getElementById('importResults');
+const steps = ["Connexion à la boutique…","Import des produits et variantes…","Récupération des avis clients…","Génération des descriptions SEO…","Publication du thème…"];
+importBtn && importBtn.addEventListener('click', ()=>{
+  importResults.classList.remove('show');
+  progressTrack.classList.add('show');
+  progressFill.style.width='0%';
+  let i=0;
+  progressLabel.textContent = steps[0];
+  requestAnimationFrame(()=>{ progressFill.style.width='100%'; });
+  const interval = setInterval(()=>{
+    i++;
+    if(i < steps.length){ progressLabel.textContent = steps[i]; }
+    else { clearInterval(interval); progressLabel.textContent = "Boutique publiée avec succès."; importResults.classList.add('show'); }
+  }, 520);
+});
+
+// ===== Studio photo styles =====
+const stageStyles = {
+  studio:{bg:'#EDEEF3', desc:'Fond neutre uniforme, ombre portée naturelle — le rendu standard des catalogues premium.', title:'Studio blanc', filter:'none'},
+  luxe:{bg:'#241B14', desc:'Éclairage dramatique et reflets profonds, pour une image qui signale le haut de gamme.', title:'Luxe', filter:'brightness(0.9) saturate(1.2)'},
+  mini:{bg:'#DCE3E8', desc:'Formes épurées et palette douce — met le produit en valeur sans distraction.', title:'Minimaliste', filter:'saturate(0.8) brightness(1.05)'},
+  life:{bg:'#C7A98C', desc:'Mise en scène chaleureuse qui replace le produit dans un contexte de vie réel.', title:'Lifestyle', filter:'sepia(0.15) saturate(1.1)'}
+};
+const stylePills = document.querySelectorAll('.style-pill');
+const productStage = document.getElementById('productStage');
+const prodSvg = document.getElementById('prodSvg');
+const stageTitle = document.getElementById('stageTitle');
+const stageDesc = document.getElementById('stageDesc');
+stylePills.forEach(pill=>{
+  pill.addEventListener('click', ()=>{
+    stylePills.forEach(p=>p.classList.remove('active'));
+    pill.classList.add('active');
+    const s = stageStyles[pill.dataset.style];
+    productStage.style.background = s.bg;
+    prodSvg.style.filter = s.filter;
+    stageTitle.textContent = s.title;
+    stageDesc.textContent = s.desc;
+  });
+});
+
+// ===== Editor palette swatches =====
+const swatches = document.querySelectorAll('.swatch');
+const editorBody = document.getElementById('editorBody');
+const editorCta = document.getElementById('editorCta');
+const editorVisual = document.getElementById('editorVisual');
+const productAccents = ['epp1','epp2','epp3','epp4'];
+swatches.forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    swatches.forEach(s=>s.classList.remove('active'));
+    sw.classList.add('active');
+    const primary = sw.dataset.primary, bg = sw.dataset.bg, card = sw.dataset.card;
+    editorBody.style.background = bg;
+    editorCta.style.background = primary;
+    editorVisual.style.background = `linear-gradient(135deg, ${primary}, ${card})`;
+    productAccents.forEach(id=> document.getElementById(id).style.background = primary);
+    ['ep1','ep2','ep3','ep4'].forEach((id,idx)=> document.getElementById(id).style.background = idx%2? card : bg);
+  });
+});
+
+// ===== Integration tabs =====
+document.querySelectorAll('.int-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.int-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-commerce').style.display = tab.dataset.panel==='commerce' ? 'grid':'none';
+    document.getElementById('panel-payments').style.display = tab.dataset.panel==='payments' ? 'grid':'none';
+  });
+});
+
+// ===== Pricing toggle =====
+const billingSwitch = document.getElementById('billingSwitch');
+let yearly = false;
+billingSwitch && billingSwitch.addEventListener('click', ()=>{
+  yearly = !yearly;
+  billingSwitch.classList.toggle('on', yearly);
+  document.getElementById('labelMonthly').classList.toggle('on', !yearly);
+  document.getElementById('labelYearly').classList.toggle('on', yearly);
+  document.querySelectorAll('.price-monthly').forEach(el=> el.style.display = yearly ? 'none':'inline');
+  document.querySelectorAll('.price-yearly').forEach(el=> el.style.display = yearly ? 'inline':'none');
+});
+
+// ===== Animated counters =====
+const counters = document.querySelectorAll('[data-count]');
+const counterIO = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el = e.target; const target = parseFloat(el.dataset.count);
+      const isDecimal = el.dataset.count.includes('.');
+      let cur = 0; const duration = 1200; const start = performance.now();
+      function tick(now){
+        const p = Math.min((now-start)/duration,1);
+        cur = target * p;
+        el.textContent = isDecimal ? cur.toFixed(1) : Math.round(cur);
+        if(p<1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      counterIO.unobserve(el);
+    }
+  });
+},{threshold:0.4});
+counters.forEach(c=>counterIO.observe(c));
+
+// ===== Chatbot =====
+const chatFab = document.getElementById('chatFab');
+const chatPanel = document.getElementById('chatPanel');
+const chatBody = document.getElementById('chatBody');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+chatFab.addEventListener('click', ()=> chatPanel.classList.toggle('open'));
+
+function addMsg(text, who){
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+const answers = {
+  livraison: "Les commandes sont expédiées sous 24 à 48h, avec livraison en 3 à 5 jours ouvrés en France métropolitaine.",
+  retour: "Vous disposez de 30 jours pour retourner un article, sans justification, dans son emballage d'origine.",
+  produit: "Le Vase Terracotta Nº2 est disponible à 42,00 €, en stock, avec livraison offerte dès 60 € d'achat."
+};
+function botReply(userText){
+  const t = userText.toLowerCase();
+  let reply = "Je transmets votre question à l'équipe Maison Lumen — vous recevrez une réponse par e-mail sous peu.";
+  if(t.includes('livrai')) reply = answers.livraison;
+  else if(t.includes('retour') || t.includes('rembours')) reply = answers.retour;
+  else if(t.includes('vase') || t.includes('produit') || t.includes('terracotta')) reply = answers.produit;
+  else if(t.includes('bonjour') || t.includes('salut')) reply = "Bonjour ! Ravi de vous aider — livraison, retours ou un produit en particulier ?";
+  setTimeout(()=>addMsg(reply,'bot'), 550);
+}
+chatSend.addEventListener('click', ()=>{
+  const val = chatInput.value.trim();
+  if(!val) return;
+  addMsg(val,'user'); chatInput.value=''; botReply(val);
+});
+chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ chatSend.click(); } });
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    const key = chip.dataset.q;
+    const label = chip.textContent;
+    addMsg(label,'user');
+    setTimeout(()=>addMsg(answers[key],'bot'), 500);
+  });
+});
+</script>
+</body>
+</html>
